@@ -1,0 +1,132 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'pe.gob.mef'
+version = '2.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+    withJavadocJar()
+}
+
+repositories {
+    mavenCentral()
+    // Repositorio de JasperSoft para dependencias específicas
+    maven {
+        url "https://jaspersoft.jfrog.io/jaspersoft/third-party-ce-artifacts/"
+    }
+    maven {
+        url "https://jasperreports.sourceforge.net/maven2"
+    }
+}
+
+dependencies {
+    // Spring Boot dependencies (version 3.x para JDK 21)
+    implementation 'org.springframework.boot:spring-boot-starter:3.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:3.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-validation:3.2.0'
+    implementation 'org.springframework.boot:spring-boot-starter-security:3.2.0'
+    
+    // Spring Security OAuth2 dependencies
+    implementation 'org.springframework.security:spring-security-oauth2-resource-server:6.2.0'
+    implementation 'org.springframework.security:spring-security-oauth2-client:6.2.0'
+    implementation 'org.springframework.security:spring-security-oauth2-jose:6.2.0'
+    
+    // MapStruct for mapping
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+    
+    // QueryDSL (version compatible con Jakarta)
+    implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
+    implementation 'com.querydsl:querydsl-apt:5.0.0:jakarta'
+    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
+    annotationProcessor 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+    
+    // JasperReports (version estable compatible con JDK 21)
+    implementation 'net.sf.jasperreports:jasperreports:6.19.1'
+    implementation 'net.sf.jasperreports:jasperreports-fonts:6.19.1'
+    
+    // Dependencias adicionales para JasperReports
+    implementation 'com.lowagie:itext:2.1.7'
+    implementation 'org.apache.commons:commons-compress:1.21'
+    
+    // Testcontainers
+    implementation 'org.testcontainers:testcontainers:1.19.3'
+    implementation 'org.testcontainers:kafka:1.19.3'
+    
+    // Jakarta EE APIs (replacing javax)
+    implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
+    implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
+    implementation 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+    
+    // SLF4J y Logback
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+    
+    // Test dependencies
+    testImplementation 'org.springframework.boot:spring-boot-starter-test:3.2.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testImplementation 'org.mockito:mockito-core:5.7.0'
+}
+
+/*
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+*/
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters']
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    if(JavaVersion.current().isJava9Compatible()) {
+        options.addBooleanOption('html5', true)
+    }
+}
+
+jar {
+    archiveBaseName = 'mef-common-lib-jdk21'
+    archiveVersion = version
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            
+            pom {
+                name = 'MEF Common Library JDK21'
+                description = 'Biblioteca común del MEF adaptada para JDK 21'
+                url = 'https://github.com/mef/mef-common-lib'
+                
+                licenses {
+                    license {
+                        name = 'The Apache License, Version 2.0'
+                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
+                    }
+                }
+            }
+        }
+    }
+}
