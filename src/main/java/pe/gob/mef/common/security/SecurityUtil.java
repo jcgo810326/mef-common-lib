@@ -6,6 +6,38 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import pe.gob.mef.common.security.enums.Claim;
 
 public class SecurityUtil {
+  
+  
+  public static Integer getUserId() {
+    
+    Jwt token = (Jwt) ((JwtAuthenticationToken) SecurityContextHolder.getContext()
+        .getAuthentication()).getToken();
+    return token.hasClaim(Claim.USERID.getNombre())
+        ? Integer.valueOf(token.getClaimAsString(Claim.USERID.getNombre()))
+        : null;
+
+  }
+  
+  public static String getUserName() {
+    
+    Jwt token = (Jwt) ((JwtAuthenticationToken) SecurityContextHolder.getContext()
+        .getAuthentication()).getToken();
+    return token.hasClaim(Claim.USERNAME.getNombre())
+        ? token.getClaimAsString(Claim.USERNAME.getNombre())
+        : null;
+
+  }
+  
+  public static String getEmail() {
+    
+    Jwt token = (Jwt) ((JwtAuthenticationToken) SecurityContextHolder.getContext()
+        .getAuthentication()).getToken();
+    return token.hasClaim(Claim.EMAIL.getNombre())
+        ? token.getClaimAsString(Claim.EMAIL.getNombre())
+        : null;
+
+  }
+  
   public static Integer getUnidadEjecutora() {
     return Integer.valueOf((String) ((Jwt) ((JwtAuthenticationToken) SecurityContextHolder
         .getContext().getAuthentication()).getToken()).getClaim(Claim.UNIDADEJECUTORA.getNombre()));
